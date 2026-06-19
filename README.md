@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Tasks App — 4-Tier Docker Stack
 
 A small task-tracking app across 4 tiers:
@@ -92,3 +93,6 @@ Confirm all of these:
 - `curl http://localhost:5000/api/tasks` returns JSON directly from the API
 - `curl http://localhost:4001/tasks` returns the same JSON via the gateway
 - `http://localhost:3000` in a browser shows the task list with no console errors
+=======
+# 4-tier-broken
+>>>>>>> 995349b3948078fe99cc921bd481f20d7ed09994
