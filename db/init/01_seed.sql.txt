@@ -1,0 +1,13 @@
+-- Seed data for the tasks app
+CREATE TABLE IF NOT EXISTS tasks (
+    id SERIAL PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    done BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+INSERT INTO tasks (title, done) VALUES
+    ('Set up Docker environment', TRUE),
+    ('Learn docker-compose networking', TRUE),
+    ('Debug the broken stack', FALSE),
+    ('Ship to production', FALSE);
