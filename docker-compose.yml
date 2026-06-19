@@ -5,21 +5,11 @@ services:
     image: postgres:16-alpine
     container_name: broken-db
     environment:
-      # --- BUG LIVES HERE ---
-      # Postgres image creates a database/user from these vars on first boot.
-      # The Flask API (see api/app.py / docker-compose env below) expects to
-      # connect to db name "tasksdb" with user "appuser" / pass "apppass".
-      # These don't match, so even once networking is fixed, auth/db-not-exist
-      # errors will surface.
       POSTGRES_DB: postgresdb
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     volumes:
       - pgdata:/var/lib/postgresql/data
-      # --- BUG LIVES HERE ---
-      # File is named 01_seed.sql.txt, not 01_seed.sql. The official postgres
-      # image only auto-runs files ending in .sql, .sql.gz, or .sh from this
-      # directory. Wrong extension = silently skipped, no error anywhere.
       - ./db/init:/docker-entrypoint-initdb.d
     networks:
       - backend
@@ -30,16 +20,13 @@ services:
     build: ./api
     container_name: broken-api
     environment:
-      DB_HOST: 127.0.0.1   # see bug note in api/app.py
+      DB_HOST: 127.0.0.1 
       DB_PORT: "5432"
       DB_NAME: tasksdb
       DB_USER: appuser
       DB_PASS: apppass
     depends_on:
       - db
-      # Note: depends_on only waits for the container to START, not for
-      # Postgres to be ready to accept connections. No healthcheck/condition
-      # is defined here, so api can race ahead of db being ready.
     networks:
       - backend
     ports:
@@ -49,18 +36,13 @@ services:
     build: ./gateway
     container_name: broken-gateway
     environment:
-      API_URL: http://localhost:5000   # see bug note in gateway/src/index.js
+      API_URL: http://localhost:5000 
       PORT: "4000"
     depends_on:
       - api
     networks:
       - backend
     ports:
-      # --- BUG LIVES HERE ---
-      # Maps host 4001 -> container 4001, but the Node app actually
-      # listens on 4000 inside the container (see PORT default in index.js
-      # and EXPOSE 4000 in the Dockerfile). Nothing is listening on 4001
-      # inside the container, so this port mapping reaches a dead end.
       - "4001:4001"
 
   frontend:
